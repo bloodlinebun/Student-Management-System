@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudentHub | Edit Student</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <h2>🎓 StudentHub</h2>
+
+            <a href="/">📊 Dashboard</a>
+            <a href="/students" class="active">👨‍🎓 Students</a>
+            <a href="/courses">Courses</a>
+            <a href="/attendance">Attendance</a>
+            <a href="#">⚙️ Settings</a>
+            <form action="/logout" method="POST" class="logout-form">
+
+    <button type="submit" class="logout-btn">
+        Logout
+    </button>
+
+</form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+
+        <div class="main">
+
+            <div class="header">
+
+                <div>
+                    <h1>Edit Student Details</h1>
+                    <p>Update existing student information.</p>
+                </div>
+
+            </div>
+
+
+            <!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endwith %}
+
+            <div class="form-box">
+
+                <h2>Student Information</h2>
+
+                <form method="POST">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Roll Number:</label>
+
+                            <input type="text"
+                                name="roll_number"
+                                value="{{ student.roll_number }}"
+                                maxlength="20"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Full Name:</label>
+
+                            <input type="text"
+                                name="name"
+                                value="{{ student.name }}"
+                                maxlength="100"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email:</label>
+
+                            <input type="email"
+                                name="email"
+                                value="{{ student.email or '' }}"
+                                maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone:</label>
+
+                            <input type="tel"
+                                name="phone"
+                                value="{{ student.phone or '' }}"
+                                maxlength="14"
+                                pattern="(\+91 ?)?[6-9][0-9]{9}"
+                                title="Enter a valid 10-digit Indian mobile number">
+                        </div>
+
+                        <div class="form-group">
+
+    <label>Course</label>
+
+    <select name="course" id="course" required>
+
+        <option value="">Select Course</option>
+
+        {% for course in courses %}
+
+            <option value="{{ course.course_name }}"
+                    data-duration="{{ course.duration }}"
+                    {% if student.course == course.course_name %}
+                        selected
+                    {% endif %}>
+
+                {{ course.course_name }}
+
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+</div>
+
+                        <div class="form-group">
+
+    <label>Year</label>
+
+    <select name="year"
+            id="year"
+            data-selected-year="{{ student.year }}"
+            required>
+
+        <option value="">Select Year</option>
+
+    </select>
+
+</div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button type="submit">
+                            Update Student
+                        </button>
+
+                        <a href="/students" class="cancel-btn">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>

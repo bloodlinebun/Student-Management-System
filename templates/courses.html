@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Courses | StudentHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <h2>🎓 StudentHub</h2>
+
+            <a href="/">Dashboard</a>
+
+            <a href="/students">Students</a>
+
+            <a href="/courses" class="active">Courses</a>
+
+            <a href="/attendance">Attendance</a>
+
+             
+
+               
+
+            <a href="/settings">Settings</a>
+
+            <form action="/logout"
+                  method="POST"
+                  class="logout-form">
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+
+        <div class="main">
+
+            <div class="header">
+
+    <div>
+
+        <h1>Manage Courses</h1>
+
+        <p>View and manage academic courses.</p>
+
+    </div>
+
+    <a href="/add_course" class="btn">
+        + Add Course
+    </a>
+
+</div>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            <!-- COURSE SUMMARY -->
+
+            <div class="course-summary">
+
+                <div class="course-stat-card">
+
+                    <div class="course-icon">📚</div>
+
+                    <div>
+
+                        <p>Total Courses</p>
+
+                        <h2>{{ total_courses }}</h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- COURSES TABLE -->
+
+            <div class="table-box">
+
+                <h2>Available Courses</h2>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Course Name</th>
+                            <th>Course Code</th>
+                            <th>Duration</th>
+                            <th>Registered Students</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for course in courses %}
+
+                        <tr>
+
+                            <td>{{ course.id }}</td>
+
+                            <td>
+                                <strong>{{ course.course_name }}</strong>
+                            </td>
+
+                            <td>
+
+                                <span class="course-code">
+                                    {{ course.course_code }}
+                                </span>
+
+                            </td>
+
+                            <td>{{ course.duration }} Years</td>
+
+                            <td>
+
+    <span class="student-count">
+        {{ course.total_students }}
+    </span>
+
+</td>
+
+<td>
+
+    <div class="course-actions">
+
+        <a href="/edit_course/{{ course.id }}"
+           class="edit-btn">
+
+            Edit
+
+        </a>
+
+        <form action="/delete_course/{{ course.id }}"
+              method="POST"
+              onsubmit="return confirm('Are you sure you want to delete this course?');">
+
+            <button type="submit" class="delete-btn">
+
+                Delete
+
+            </button>
+
+        </form>
+
+    </div>
+
+</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6">
+                                No courses available.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance History | StudentHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <h2>🎓 StudentHub</h2>
+
+            <a href="/">Dashboard</a>
+
+            <a href="/students">Students</a>
+
+            <a href="/courses">Courses</a>
+
+            <a href="/attendance" class="active">Attendance</a>
+
+             
+
+               
+
+            <a href="/settings">Settings</a>
+
+            <form action="/logout"
+                  method="POST"
+                  class="logout-form">
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+
+        <div class="main">
+
+            <div class="header">
+
+                <div>
+
+                    <h1>Attendance History</h1>
+
+                    <p>
+                        View and monitor student attendance records.
+                    </p>
+
+                </div>
+
+                <a href="/attendance" class="btn">
+                    Mark Attendance
+                </a>
+
+            </div>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            <!-- REPORT FILTERS -->
+
+            <div class="attendance-filter">
+
+                <h2>Filter Attendance Report</h2>
+
+                <form action="/attendance_history" method="GET">
+
+                    <div class="history-filter-grid">
+
+                        <div class="form-group">
+
+                            <label>Course</label>
+
+                            <select name="course" id="course">
+
+                                <option value="">All Courses</option>
+
+                                {% for course in courses %}
+
+                                    <option value="{{ course.course_name }}"
+                                            data-duration="{{ course.duration }}"
+                                            {% if selected_course == course.course_name %}
+                                                selected
+                                            {% endif %}>
+
+                                        {{ course.course_name }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Year</label>
+
+                            <select name="year"
+                                    id="year"
+                                    data-selected-year="{{ selected_year }}">
+
+                                <option value="">All Years</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>From Date</label>
+
+                            <input type="date"
+                                   name="from_date"
+                                   value="{{ from_date }}"
+                                   max="{{ today }}">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>To Date</label>
+
+                            <input type="date"
+                                   name="to_date"
+                                   value="{{ to_date }}"
+                                   max="{{ today }}">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Search Student</label>
+
+                            <input type="text"
+                                   name="search"
+                                   value="{{ search }}"
+                                   placeholder="Enter name or roll number">
+
+                        </div>
+
+                        <div class="history-filter-actions">
+
+                            <button type="submit">
+                                Apply Filters
+                            </button>
+
+                            <a href="/attendance_history"
+                               class="cancel-btn">
+
+                                Reset
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- SUMMARY CARDS -->
+
+            <div class="attendance-summary">
+
+                <div class="attendance-stat">
+
+                    <p>Total Students</p>
+
+                    <h2>{{ total_students }}</h2>
+
+                </div>
+
+                <div class="attendance-stat">
+
+                    <p>Average Attendance</p>
+
+                    <h2>
+
+                        {% if average_attendance is not none %}
+
+                            {{ "%.2f"|format(average_attendance) }}%
+
+                        {% else %}
+
+                            N/A
+
+                        {% endif %}
+
+                    </h2>
+
+                </div>
+
+                <div class="attendance-stat present-stat">
+
+                    <p>75% and Above</p>
+
+                    <h2>{{ good_attendance }}</h2>
+
+                </div>
+
+                <div class="attendance-stat absent-stat">
+
+                    <p>Below 75%</p>
+
+                    <h2>{{ low_attendance }}</h2>
+
+                </div>
+
+            </div>
+
+            <!-- ATTENDANCE REPORT -->
+
+            <div class="table-box">
+
+                <h2>Student Attendance Report</h2>
+
+                <p class="attendance-class-info">
+
+                    Students without attendance records:
+                    {{ no_attendance }}
+
+                </p>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Roll No.</th>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>Total Days</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in report %}
+
+                            <tr>
+
+                                <td>{{ student.roll_number }}</td>
+
+                                <td>{{ student.name }}</td>
+
+                                <td>{{ student.course }}</td>
+
+                                <td>{{ student.year }}</td>
+
+                                <td>{{ student.total_days }}</td>
+
+                                <td class="present-days">
+                                    {{ student.present_days }}
+                                </td>
+
+                                <td class="absent-days">
+                                    {{ student.absent_days }}
+                                </td>
+
+                                <td>
+
+                                    {% if student.attendance_percentage is not none %}
+
+                                        <div class="percentage-container">
+
+                                            <strong>
+
+                                                {{ "%.2f"|format(student.attendance_percentage) }}%
+
+                                            </strong>
+
+                                            <div class="percentage-track">
+
+                                                <div class="percentage-fill {% if student.attendance_percentage < 75 %}percentage-low{% endif %}"
+                                                     style="width: {{ student.attendance_percentage }}%;">
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% else %}
+
+                                        N/A
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if student.attendance_percentage is none %}
+
+                                        <span class="attendance-status status-pending">
+                                            No Records
+                                        </span>
+
+                                    {% elif student.attendance_percentage >= 75 %}
+
+                                        <span class="attendance-status status-present">
+                                            Good
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="attendance-status status-absent">
+                                            Low
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ url_for('attendance_history',
+                                                        student_id=student.id,
+                                                        course=selected_course,
+                                                        year=selected_year,
+                                                        from_date=from_date,
+                                                        to_date=to_date,
+                                                        search=search) }}#student-history"
+                                       class="view-history-btn">
+
+                                        View History
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="10" class="attendance-empty">
+
+                                    No students found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- INDIVIDUAL STUDENT HISTORY -->
+
+            {% if selected_student %}
+
+                <div class="table-box individual-history"
+                     id="student-history">
+
+                    <div class="attendance-table-header">
+
+                        <div>
+
+                            <h2>Individual Attendance History</h2>
+
+                            <p class="attendance-class-info">
+
+                                {{ selected_student.name }} |
+                                Roll No. {{ selected_student.roll_number }} |
+                                {{ selected_student.course }} |
+                                Year {{ selected_student.year }}
+
+                            </p>
+
+                        </div>
+
+                        <a href="{{ url_for('attendance_history',
+                                            course=selected_course,
+                                            year=selected_year,
+                                            from_date=from_date,
+                                            to_date=to_date,
+                                            search=search) }}"
+                           class="cancel-btn">
+
+                            Close History
+
+                        </a>
+
+                    </div>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>S.No.</th>
+                                <th>Attendance Date</th>
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in student_history %}
+
+                                <tr>
+
+                                    <td>{{ loop.index }}</td>
+
+                                    <td>
+
+                                        {{ record.attendance_date.strftime('%d %b %Y') }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if record.status == 'Present' %}
+
+                                            <span class="attendance-status status-present">
+                                                Present
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="attendance-status status-absent">
+                                                Absent
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="3"
+                                        class="attendance-empty">
+
+                                        No attendance records found.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='history.js') }}"></script>
+
+</body>
+
+</html>

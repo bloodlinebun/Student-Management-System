@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | StudentHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <h2>🎓 StudentHub</h2>
+
+            <a href="/">Dashboard</a>
+
+            <a href="/students">Students</a>
+
+            <a href="/courses">Courses</a>
+
+            <a href="/attendance">Attendance</a>
+
+            <a href="/settings" class="active">Settings</a>
+
+            <form action="/logout"
+                  method="POST"
+                  class="logout-form">
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+
+        <div class="main">
+
+            <div class="header">
+
+                <div>
+
+                    <h1>Settings</h1>
+
+                    <p>
+                        Manage your administrator account and security.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+
+            <!-- ADMIN PROFILE -->
+
+            <div class="settings-card">
+
+                <div class="settings-profile">
+
+                    <div class="profile-avatar">
+
+                        {{ admin.username[0] | upper }}
+
+                    </div>
+
+                    <div>
+
+                        <h2>{{ admin.username | capitalize }}</h2>
+
+                        <p>System Administrator</p>
+
+                        <span class="profile-status">
+
+                            ● Active Account
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="profile-details">
+
+                    <div>
+
+                        <span>Username</span>
+
+                        <strong>{{ admin.username }}</strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Account Type</span>
+
+                        <strong>Administrator</strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Admin ID</span>
+
+                        <strong>#{{ admin.id }}</strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHANGE USERNAME -->
+
+            <div class="settings-card">
+
+                <h2>👤 Change Username</h2>
+
+                <p class="settings-description">
+
+                    Update your administrator login username.
+
+                </p>
+
+                <form method="POST" action="/settings">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ session['settings_token'] }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="change_username">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label>New Username</label>
+
+                            <input type="text"
+                                   name="new_username"
+                                   placeholder="Enter new username"
+                                   minlength="3"
+                                   maxlength="50"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Current Password</label>
+
+                            <div class="password-field">
+
+                                <input type="password"
+                                       name="current_password"
+                                       placeholder="Enter current password"
+                                       autocomplete="current-password"
+                                       required>
+
+                                <button type="button"
+                                        class="toggle-password">
+
+                                    Show
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit">
+
+                        Update Username
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- CHANGE PASSWORD -->
+
+            <div class="settings-card">
+
+                <h2>🔒 Change Password</h2>
+
+                <p class="settings-description">
+
+                    Keep your administrator account secure.
+
+                </p>
+
+                <form method="POST" action="/settings">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ session['settings_token'] }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="change_password">
+
+                    <div class="settings-password-grid">
+
+                        <div class="form-group">
+
+                            <label>Current Password</label>
+
+                            <div class="password-field">
+
+                                <input type="password"
+                                       name="current_password"
+                                       placeholder="Enter current password"
+                                       autocomplete="current-password"
+                                       required>
+
+                                <button type="button"
+                                        class="toggle-password">
+
+                                    Show
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>New Password</label>
+
+                            <div class="password-field">
+
+                                <input type="password"
+                                       name="new_password"
+                                       placeholder="Enter new password"
+                                       minlength="8"
+                                       maxlength="128"
+                                       autocomplete="new-password"
+                                       required>
+
+                                <button type="button"
+                                        class="toggle-password">
+
+                                    Show
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Confirm New Password</label>
+
+                            <div class="password-field">
+
+                                <input type="password"
+                                       name="confirm_password"
+                                       placeholder="Confirm new password"
+                                       minlength="8"
+                                       maxlength="128"
+                                       autocomplete="new-password"
+                                       required>
+
+                                <button type="button"
+                                        class="toggle-password">
+
+                                    Show
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="password-note">
+
+                        Your new password must contain at least
+                        8 characters. You will need to login again
+                        after changing your password.
+
+                    </div>
+
+                    <button type="submit">
+
+                        Update Password
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- ABOUT APPLICATION -->
+
+            <div class="settings-card">
+
+                <h2>ℹ️ About StudentHub</h2>
+
+                <div class="profile-details">
+
+                    <div>
+
+                        <span>Application</span>
+
+                        <strong>StudentHub</strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Version</span>
+
+                        <strong>1.0.0</strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Project Type</span>
+
+                        <strong>BCA Minor Project</strong>
+
+                    </div>
+
+                </div>
+
+                <p class="settings-description">
+
+                    Student Management System developed using
+                    Python, Flask, MySQL, HTML, CSS and JavaScript.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SHOW / HIDE PASSWORD -->
+
+    <script>
+
+        document.querySelectorAll(
+            ".toggle-password"
+        ).forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                const input = button.parentElement.querySelector(
+                    "input"
+                );
+
+                if (input.type === "password") {
+
+                    input.type = "text";
+
+                    button.textContent = "Hide";
+
+                } else {
+
+                    input.type = "password";
+
+                    button.textContent = "Show";
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

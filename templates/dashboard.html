@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | StudentHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <h2>🎓 StudentHub</h2>
+
+            <a href="/" class="active">Dashboard</a>
+
+            <a href="/students">Students</a>
+
+            <a href="/courses">Courses</a>
+
+            <a href="/attendance">Attendance</a>
+
+             
+
+               
+
+            <a href="/settings">Settings</a>
+
+            <form action="/logout"
+                  method="POST"
+                  class="logout-form">
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+
+        <div class="main">
+
+            <div class="header">
+
+                <div>
+
+                    <h1>Dashboard</h1>
+
+                    <p>
+                        Welcome, {{ session['admin_username'] | capitalize }}!
+                    </p>
+
+                    <p>{{ today }}</p>
+
+                </div>
+
+                <a href="/add_student" class="btn">
+                    + Add Student
+                </a>
+
+            </div>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- DASHBOARD STATISTICS -->
+
+            <div class="dashboard-stats">
+
+                <div class="dashboard-stat-card">
+
+                    <div class="dashboard-stat-icon purple-icon">
+                        👨‍🎓
+                    </div>
+
+                    <p>Total Students</p>
+
+                    <h2>{{ total_students }}</h2>
+
+                    <a href="/students">View Students →</a>
+
+                </div>
+
+                <div class="dashboard-stat-card">
+
+                    <div class="dashboard-stat-icon blue-icon">
+                        📚
+                    </div>
+
+                    <p>Total Courses</p>
+
+                    <h2>{{ total_courses }}</h2>
+
+                    <a href="/courses">View Courses →</a>
+
+                </div>
+
+                <div class="dashboard-stat-card">
+
+                    <div class="dashboard-stat-icon green-icon">
+                        📊
+                    </div>
+
+                    <p>Overall Attendance</p>
+
+                    <h2 class="green-text">
+
+                        {% if overall_attendance is not none %}
+
+                            {{ "%.2f"|format(overall_attendance) }}%
+
+                        {% else %}
+
+                            N/A
+
+                        {% endif %}
+
+                    </h2>
+
+                    <a href="/attendance_history">
+                        View Attendance →
+                    </a>
+
+                </div>
+
+                <div class="dashboard-stat-card">
+
+                    <div class="dashboard-stat-icon green-icon">
+                        ✓
+                    </div>
+
+                    <p>Today's Present</p>
+
+                    <h2 class="green-text">
+                        {{ today_present }}
+                    </h2>
+
+                </div>
+
+                <div class="dashboard-stat-card">
+
+                    <div class="dashboard-stat-icon red-icon">
+                        ✕
+                    </div>
+
+                    <p>Today's Absent</p>
+
+                    <h2 class="red-text">
+                        {{ today_absent }}
+                    </h2>
+
+                </div>
+
+                <div class="dashboard-stat-card">
+
+                    <div class="dashboard-stat-icon orange-icon">
+                        ⏳
+                    </div>
+
+                    <p>Not Marked Today</p>
+
+                    <h2 class="orange-text">
+                        {{ today_pending }}
+                    </h2>
+
+                    <a href="/attendance">
+                        Mark Attendance →
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- ATTENDANCE CHARTS -->
+
+            <div class="dashboard-charts">
+
+                <!-- TODAY'S ATTENDANCE -->
+
+                <div class="dashboard-chart-card">
+
+                    <h2>Today's Attendance</h2>
+
+                    <p class="chart-description">
+                        Daily attendance distribution
+                    </p>
+
+                    {% if total_students > 0 %}
+
+                        <div class="attendance-donut"
+                             id="attendanceDonut">
+
+                            <div class="donut-center">
+
+                                <h2>{{ total_students }}</h2>
+
+                                <p>Students</p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="dashboard-chart-legend">
+
+                            <div class="legend-item">
+
+                                <span class="legend-dot present-dot"></span>
+
+                                <span>Present</span>
+
+                                <strong>{{ today_present }}</strong>
+
+                            </div>
+
+                            <div class="legend-item">
+
+                                <span class="legend-dot absent-dot"></span>
+
+                                <span>Absent</span>
+
+                                <strong>{{ today_absent }}</strong>
+
+                            </div>
+
+                            <div class="legend-item">
+
+                                <span class="legend-dot pending-dot"></span>
+
+                                <span>Not Marked</span>
+
+                                <strong>{{ today_pending }}</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="today-percentage">
+
+                            Attendance Rate:
+
+                            {% if today_percentage is not none %}
+
+                                <strong>
+                                    {{ "%.2f"|format(today_percentage) }}%
+                                </strong>
+
+                            {% else %}
+
+                                <strong>N/A</strong>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="dashboard-empty">
+                            No students registered.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- LAST 7 DAYS TREND -->
+
+                <div class="dashboard-chart-card">
+
+                    <h2>Attendance Trend</h2>
+
+                    <p class="chart-description">
+                        Attendance percentage over the last 7 days
+                    </p>
+
+                    <div id="attendanceTrend"
+                         class="attendance-trend">
+
+                    </div>
+
+                    <p class="chart-note">
+
+                        Dates without attendance records are shown
+                        as N/A.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT STUDENTS -->
+
+            <div class="table-box">
+
+                <div class="attendance-table-header">
+
+                    <div>
+
+                        <h2>Recently Registered Students</h2>
+
+                        <p class="attendance-class-info">
+                            Latest five student registrations
+                        </p>
+
+                    </div>
+
+                    <a href="/students" class="btn">
+                        View All Students
+                    </a>
+
+                </div>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Year</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in recent_students %}
+
+                            <tr>
+
+                                <td>{{ student.roll_number }}</td>
+
+                                <td>{{ student.name }}</td>
+
+                                <td>{{ student.course }}</td>
+
+                                <td>{{ student.year }}</td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="4"
+                                    class="attendance-empty">
+
+                                    No students registered yet.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DASHBOARD DATA -->
+
+    <script type="application/json" id="dashboardData">
+
+        {{ {
+
+            'totalStudents': total_students,
+
+            'present': today_present,
+
+            'absent': today_absent,
+
+            'pending': today_pending,
+
+            'labels': chart_labels,
+
+            'values': chart_values
+
+        } | tojson }}
+
+    </script>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+
+</body>
+
+</html>

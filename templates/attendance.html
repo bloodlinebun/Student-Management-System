@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance | StudentHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+
+        <div class="sidebar">
+
+            <h2>🎓 StudentHub</h2>
+
+            <a href="/">Dashboard</a>
+
+            <a href="/students">Students</a>
+
+            <a href="/courses">Courses</a>
+
+            <a href="/attendance" class="active">Attendance</a>
+
+             
+
+               
+
+            <a href="/settings">Settings</a>
+
+            <form action="/logout"
+                  method="POST"
+                  class="logout-form">
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+
+        <div class="main">
+
+            <div class="header">
+
+                <div>
+
+                    <h1>Attendance Management</h1>
+
+                    <p>Mark and manage daily student attendance.</p>
+
+                    <a href="/attendance_history"
+   class="btn"
+   style="margin-top: 15px;">
+
+    View Attendance History
+
+</a>
+
+                </div>
+
+            </div>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            <!-- ATTENDANCE FILTER -->
+
+            <div class="attendance-filter">
+
+                <h2>Select Class</h2>
+
+                <form action="/attendance" method="GET">
+
+                    <div class="attendance-filter-grid">
+
+                        <div class="form-group">
+
+                            <label>Attendance Date</label>
+
+                            <input type="date"
+                                   name="date"
+                                   value="{{ selected_date }}"
+                                   max="{{ today }}"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Course</label>
+
+                            <select name="course"
+                                    id="course"
+                                    required>
+
+                                <option value="">
+                                    Select Course
+                                </option>
+
+                                {% for course in courses %}
+
+                                    <option value="{{ course.course_name }}"
+                                            data-duration="{{ course.duration }}"
+                                            {% if selected_course == course.course_name %}
+                                                selected
+                                            {% endif %}>
+
+                                        {{ course.course_name }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Year</label>
+
+                            <select name="year"
+                                    id="year"
+                                    data-selected-year="{{ selected_year }}"
+                                    required>
+
+                                <option value="">
+                                    Select Course First
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="attendance-load">
+
+                            <button type="submit">
+                                Load Students
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- DISPLAY AFTER FILTERING -->
+
+            {% if filters_applied %}
+
+                <!-- ATTENDANCE SUMMARY -->
+
+                <div class="attendance-summary">
+
+                    <div class="attendance-stat">
+
+                        <p>Total Students</p>
+
+                        <h2>{{ students | length }}</h2>
+
+                    </div>
+
+                    <div class="attendance-stat present-stat">
+
+                        <p>Present</p>
+
+                        <h2 id="presentCount">
+                            {{ students | selectattr('status', 'equalto', 'Present') | list | length }}
+                        </h2>
+
+                    </div>
+
+                    <div class="attendance-stat absent-stat">
+
+                        <p>Absent</p>
+
+                        <h2 id="absentCount">
+                            {{ students | selectattr('status', 'equalto', 'Absent') | list | length }}
+                        </h2>
+
+                    </div>
+
+                    <div class="attendance-stat pending-stat">
+
+                        <p>Not Marked</p>
+
+                        <h2 id="pendingCount">
+                            {{ students | selectattr('status', 'none') | list | length }}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <!-- STUDENT ATTENDANCE TABLE -->
+
+                <div class="table-box">
+
+                    <div class="attendance-table-header">
+
+                        <div>
+
+                            <h2>Student Attendance</h2>
+
+                            <p class="attendance-class-info">
+
+                                {{ selected_course }} |
+                                Year {{ selected_year }} |
+                                {{ selected_date }}
+
+                            </p>
+
+                        </div>
+
+                        {% if students %}
+
+                            <div class="bulk-attendance-actions">
+
+                                <button type="button"
+                                        id="markAllPresent"
+                                        class="mark-all-present">
+
+                                    Mark All Present
+
+                                </button>
+
+                                <button type="button"
+                                        id="markAllAbsent"
+                                        class="mark-all-absent">
+
+                                    Mark All Absent
+
+                                </button>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- SAVE ATTENDANCE FORM -->
+
+                    <form action="/save_attendance"
+                          method="POST"
+                          id="attendanceForm">
+
+                        <input type="hidden"
+                               name="date"
+                               value="{{ selected_date }}">
+
+                        <input type="hidden"
+                               name="course"
+                               value="{{ selected_course }}">
+
+                        <input type="hidden"
+                               name="year"
+                               value="{{ selected_year }}">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>S.No.</th>
+                                    <th>Roll Number</th>
+                                    <th>Student Name</th>
+                                    <th>Course</th>
+                                    <th>Year</th>
+                                    <th>Attendance Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for student in students %}
+
+                                    <tr class="attendance-row">
+
+                                        <td>{{ loop.index }}</td>
+
+                                        <td>{{ student.roll_number }}</td>
+
+                                        <td>{{ student.name }}</td>
+
+                                        <td>{{ student.course }}</td>
+
+                                        <td>{{ student.year }}</td>
+
+                                        <td>
+
+                                            <div class="attendance-options">
+
+                                                <!-- PRESENT BUTTON -->
+
+                                                <label class="attendance-choice present-choice">
+
+                                                    <input type="radio"
+                                                           name="status_{{ student.id }}"
+                                                           value="Present"
+                                                           {% if student.status == 'Present' %}
+                                                               checked
+                                                           {% endif %}
+                                                           required>
+
+                                                    <span>Present</span>
+
+                                                </label>
+
+                                                <!-- ABSENT BUTTON -->
+
+                                                <label class="attendance-choice absent-choice">
+
+                                                    <input type="radio"
+                                                           name="status_{{ student.id }}"
+                                                           value="Absent"
+                                                           {% if student.status == 'Absent' %}
+                                                               checked
+                                                           {% endif %}
+                                                           required>
+
+                                                    <span>Absent</span>
+
+                                                </label>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% else %}
+
+                                    <tr>
+
+                                        <td colspan="6"
+                                            class="attendance-empty">
+
+                                            No students found for the selected course and year.
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- SAVE AND CANCEL BUTTONS -->
+
+                        {% if students %}
+
+                            <div class="attendance-save-actions">
+
+                                <button type="submit"
+                                        class="save-attendance-btn">
+
+                                    Save Attendance
+
+                                </button>
+
+                                <a href="/attendance"
+                                   class="cancel-btn">
+
+                                    Cancel
+
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <!-- NO CLASS SELECTED -->
+
+                <div class="attendance-placeholder">
+
+                    <div class="attendance-placeholder-icon">
+                        📋
+                    </div>
+
+                    <h2>No Class Selected</h2>
+
+                    <p>
+                        Select a date, course and year to load students.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT FILES -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <script src="{{ url_for('static', filename='attendance.js') }}"></script>
+
+</body>
+
+</html>
